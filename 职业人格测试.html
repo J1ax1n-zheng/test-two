@@ -1,0 +1,1947 @@
+# -*- coding: utf-8 -*-
+"""
+职业人格测试网站生成器（60题精简版）
+运行环境：Python 3.7+（仅使用标准库）
+使用方法：在 VS Code 中运行本脚本，会在同目录生成 index.html
+         双击 index.html 或使用 Live Server 打开即可使用。
+"""
+
+from pathlib import Path
+
+HTML = r'''<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>职业人格测试 · 职场底色与职业惯性探索</title>
+<style>
+  :root {
+    --bg: #F3EFE9;
+    --bg-soft: #EAE4DA;
+    --surface: #FBF9F5;
+    --surface-2: #F4EFE7;
+    --ink: #38342E;
+    --ink-soft: #6E675D;
+    --ink-faint: #9A9287;
+    --line: #E2DBD0;
+    --sage: #8C9E93;
+    --sage-deep: #5B6E63;
+    --sage-light: #DDE5DF;
+    --rose: #B89B97;
+    --rose-deep: #8B6B67;
+    --blue: #8E9EAB;
+    --blue-deep: #5F6F7C;
+    --ochre: #C2AC93;
+    --ochre-deep: #8B755D;
+    --lilac: #9E97AB;
+    --lilac-deep: #6C6579;
+    --shadow-sm: 0 4px 14px rgba(56, 52, 46, 0.05);
+    --shadow-md: 0 12px 32px rgba(56, 52, 46, 0.08);
+    --shadow-lg: 0 24px 60px rgba(56, 52, 46, 0.11);
+    --radius: 22px;
+    --radius-sm: 14px;
+    --serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100%;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(140, 158, 147, 0.16), transparent 34%),
+      radial-gradient(circle at 88% 12%, rgba(184, 155, 151, 0.14), transparent 32%),
+      radial-gradient(circle at 50% 100%, rgba(194, 172, 147, 0.15), transparent 40%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--sage-light); color: var(--ink); }
+
+  .app-shell {
+    width: min(1080px, 100%);
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* 顶部栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 4px 22px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--sage), var(--blue));
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-family: var(--serif);
+    font-size: 18px;
+    letter-spacing: 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .brand-text strong {
+    display: block;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+  .brand-text span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(251, 249, 245, 0.75);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(8px);
+  }
+
+  /* 通用卡片与按钮 */
+  .card {
+    background: rgba(251, 249, 245, 0.88);
+    border: 1px solid rgba(226, 219, 208, 0.9);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(10px);
+  }
+  .btn {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 12px 22px;
+    border-radius: 999px;
+    transition: all 0.22s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: var(--sage-deep);
+    color: #FAF8F4;
+    box-shadow: 0 8px 20px rgba(91, 110, 99, 0.25);
+  }
+  .btn-primary:hover { transform: translateY(-1px); background: #4E6056; box-shadow: 0 12px 26px rgba(91, 110, 99, 0.32); }
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-secondary:hover { background: #ECE5DA; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--ink); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .hidden { display: none !important; }
+
+  /* 欢迎页 */
+  .hero {
+    padding: 54px 46px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -80px; top: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(140, 158, 147, 0.2), transparent 68%);
+    pointer-events: none;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--sage-deep);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 24px; height: 1px;
+    background: var(--sage);
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(30px, 4.6vw, 48px);
+    font-weight: 600;
+    line-height: 1.24;
+    letter-spacing: 0.02em;
+    margin-bottom: 18px;
+    color: var(--ink);
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--sage-deep);
+  }
+  .hero-lead {
+    max-width: 640px;
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    margin-bottom: 30px;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 30px 0 34px;
+  }
+  .stat-box {
+    background: rgba(244, 239, 231, 0.72);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 14px;
+  }
+  .stat-box strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: 24px;
+    color: var(--sage-deep);
+    line-height: 1.2;
+  }
+  .stat-box span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 34px;
+  }
+  .soft-tag {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+  .hero-note {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+
+  .theory-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+  }
+  .mini-card {
+    background: rgba(251, 249, 245, 0.78);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+  }
+  .mini-card h3 {
+    font-family: var(--serif);
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .mini-card p {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.65;
+  }
+
+  /* 测试页 */
+  .quiz-wrap { padding: 26px 28px 30px; }
+  .quiz-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .part-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--sage-light);
+    color: var(--sage-deep);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  .q-counter {
+    font-size: 13px;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-soft);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 26px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--sage), var(--blue));
+    transition: width 0.35s ease;
+  }
+
+  .question-stage { min-height: 390px; }
+  .q-type-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .q-dim-tag {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+  }
+  .q-dim-tag.accent {
+    background: rgba(184, 155, 151, 0.18);
+    color: var(--rose-deep);
+    border-color: rgba(184, 155, 151, 0.35);
+  }
+  .question-title {
+    font-family: var(--serif);
+    font-size: clamp(19px, 2.4vw, 24px);
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--ink);
+    margin-bottom: 22px;
+  }
+  .options-list {
+    display: grid;
+    gap: 11px;
+  }
+  .option-card {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 15px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    transition: all 0.18s ease;
+    font-family: var(--sans);
+    font-size: 14.5px;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .option-card:hover {
+    border-color: var(--sage);
+    background: #F8F6F1;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+  .option-card.selected {
+    border-color: var(--sage-deep);
+    background: linear-gradient(135deg, rgba(221, 229, 223, 0.82), rgba(251, 249, 245, 0.95));
+    box-shadow: 0 8px 20px rgba(91, 110, 99, 0.12);
+  }
+  .opt-letter {
+    flex: 0 0 28px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: var(--serif);
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+    margin-top: 1px;
+    transition: all 0.18s ease;
+  }
+  .option-card.selected .opt-letter {
+    background: var(--sage-deep);
+    color: #fff;
+    border-color: var(--sage-deep);
+  }
+
+  .quiz-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .quiz-hint {
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .nav-buttons { display: flex; gap: 10px; }
+
+  /* 结果页 */
+  .result-header {
+    padding: 34px 36px 30px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .result-header::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--sage), var(--blue), var(--rose));
+  }
+  .result-kicker {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .result-title {
+    font-family: var(--serif);
+    font-size: clamp(27px, 3.8vw, 40px);
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+  .result-subtitle {
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 720px;
+    margin-bottom: 18px;
+  }
+  .result-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .badge-soft {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .badge-strong {
+    background: var(--sage-light);
+    border-color: rgba(140, 158, 147, 0.45);
+    color: var(--sage-deep);
+    font-weight: 500;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .chart-card, .scores-card {
+    padding: 24px 24px 22px;
+  }
+  .section-label {
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .card-title {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .radar-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 0 8px;
+  }
+  .radar-svg {
+    width: min(360px, 100%);
+    height: auto;
+    overflow: visible;
+  }
+  .radar-label {
+    font-size: 11.5px;
+    fill: var(--ink-soft);
+    font-family: var(--sans);
+  }
+  .score-bars {
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .score-row {
+    display: grid;
+    grid-template-columns: 62px 1fr 34px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .score-name { color: var(--ink-soft); font-weight: 500; }
+  .score-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+  .score-bar {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--sage);
+    transition: width 0.6s ease;
+  }
+  .score-row.dominant .score-name { color: var(--sage-deep); font-weight: 600; }
+  .score-row.dominant .score-bar { background: linear-gradient(90deg, var(--sage-deep), var(--blue)); }
+  .score-num {
+    text-align: right;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-section {
+    padding: 24px 28px 24px;
+    margin-bottom: 16px;
+  }
+  .result-section h3 {
+    font-family: var(--serif);
+    font-size: 19px;
+    margin-bottom: 10px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--sage);
+    display: inline-block;
+    flex: 0 0 8px;
+  }
+  .result-section p {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    line-height: 1.78;
+    margin-bottom: 8px;
+  }
+  .result-section p:last-child { margin-bottom: 0; }
+  .kv-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .kv-item {
+    background: rgba(244, 239, 231, 0.65);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  .kv-item strong { color: var(--ink); font-weight: 600; }
+
+  .course-line {
+    background: linear-gradient(135deg, rgba(221, 229, 223, 0.55), rgba(251, 249, 245, 0.9));
+    border: 1px solid rgba(140, 158, 147, 0.42);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-top: 8px;
+  }
+  .course-line strong { color: var(--sage-deep); }
+  .course-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 8px;
+  }
+  .course-chip {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .course-chip small {
+    color: var(--ink-faint);
+    margin-left: 4px;
+  }
+
+  .result-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #FAF8F4;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.28s ease;
+    z-index: 99;
+    box-shadow: var(--shadow-lg);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 820px) {
+    .hero { padding: 34px 24px 30px; }
+    .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .theory-grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+    .quiz-wrap { padding: 20px 18px 22px; }
+    .result-header { padding: 26px 22px 24px; }
+    .result-section { padding: 20px 18px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .topbar, .hero-actions, .quiz-nav, .result-footer, .toast { display: none !important; }
+    .card { box-shadow: none; border-color: #ddd; break-inside: avoid; }
+    .app-shell { width: 100%; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">职</div>
+      <div class="brand-text">
+        <strong>职业人格测验 · Career Anchor</strong>
+        <span>基于施恩职业锚 × 舒伯职业价值观</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill">60 题 · 约 8–12 分钟</span>
+    </div>
+  </header>
+
+  <!-- 欢迎页 -->
+  <section id="screen-intro">
+    <div class="card hero">
+      <div class="eyebrow">Career Persona Assessment</div>
+      <h1>找到你的<em>职场底色</em>，<br />看见不假思索的<em>职业惯性</em>。</h1>
+      <p class="hero-lead">
+        本测试以施恩职业锚理论为骨架，结合舒伯职业价值观的染色作用，通过具体职场情境观察你在无外部指令时的默认反应。最终呈现八种职业人格画像、职场机遇、潜在困境与破局之法，并结合个人优势给出职业方向、搭档选择与选课建议。
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat-box"><strong>8</strong><span>种职业人格类型</span></div>
+        <div class="stat-box"><strong>60</strong><span>道情境与补充题</span></div>
+        <div class="stat-box"><strong>3</strong><span>维度综合判定</span></div>
+        <div class="stat-box"><strong>1</strong><span>份个性化报告</span></div>
+      </div>
+
+      <div class="hero-tags">
+        <span class="soft-tag">深耕者</span>
+        <span class="soft-tag">掌舵者</span>
+        <span class="soft-tag">锚定者</span>
+        <span class="soft-tag">独行者</span>
+        <span class="soft-tag">燃灯者</span>
+        <span class="soft-tag">破局者</span>
+        <span class="soft-tag">造物者</span>
+        <span class="soft-tag">冲浪者</span>
+      </div>
+
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="btn-start">开始测试</button>
+        <span class="hero-note">建议在安静环境中按第一直觉作答，不必反复权衡</span>
+      </div>
+    </div>
+
+    <div class="theory-grid">
+      <div class="mini-card">
+        <h3>第一部分 · 职场人格情境（40题）</h3>
+        <p>八种人格各 5 题，覆盖行为、决策、情绪三类瞬间，观察你在真实职场场景中的默认选择。</p>
+      </div>
+      <div class="mini-card">
+        <h3>第二部分 · 职业价值观染色（8题）</h3>
+        <p>基于舒伯职业价值观，识别你在工作中最不愿意放弃的满足来源，为主导人格增加色彩层次。</p>
+      </div>
+      <div class="mini-card">
+        <h3>第三部分 · 潜力与人际风格（12题）</h3>
+        <p>补充识别学习敏捷、资源整合、信任建立、边界守护等可迁移优势，用于职业方向与搭档建议。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 测试页 -->
+  <section id="screen-quiz" class="hidden">
+    <div class="card quiz-wrap">
+      <div class="quiz-top">
+        <span class="part-badge" id="part-badge">第一部分 · 职场人格情境</span>
+        <span class="q-counter" id="q-counter">1 / 60</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="question-stage">
+        <div class="q-type-line" id="q-type-line"></div>
+        <h2 class="question-title" id="question-title"></h2>
+        <div class="options-list" id="options-list"></div>
+      </div>
+
+      <div class="quiz-nav">
+        <span class="quiz-hint">点击选项即可选择；支持键盘 A/B/C/D 或 1/2/3/4</span>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" id="btn-prev">上一题</button>
+          <button class="btn btn-primary" id="btn-next">下一题</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="screen-result" class="hidden">
+    <div class="card result-header">
+      <div class="result-kicker">Your Career Persona Report</div>
+      <h1 class="result-title" id="res-title"></h1>
+      <p class="result-subtitle" id="res-subtitle"></p>
+      <div class="result-badges" id="res-badges"></div>
+    </div>
+
+    <div class="result-grid">
+      <div class="card chart-card">
+        <div class="section-label">Personality Radar</div>
+        <div class="card-title">八维人格倾向分布</div>
+        <div class="radar-wrap">
+          <svg class="radar-svg" id="radar-svg" viewBox="0 0 360 340" aria-label="八维人格雷达图"></svg>
+        </div>
+      </div>
+      <div class="card scores-card">
+        <div class="section-label">Score Breakdown</div>
+        <div class="card-title">人格得分明细</div>
+        <div class="score-bars" id="score-bars"></div>
+      </div>
+    </div>
+
+    <div id="result-sections"></div>
+
+    <div class="card result-section">
+      <h3><span class="dot"></span>推荐选课</h3>
+      <div class="course-line" id="course-box"></div>
+    </div>
+
+    <div class="result-footer">
+      <button class="btn btn-secondary" id="btn-restart">重新测试</button>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-ghost" id="btn-print">打印 / 保存 PDF</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   1. 理论人格数据（来自策划文档）
+   ============================================================ */
+const PERSONA_ORDER = ["深耕者","掌舵者","锚定者","独行者","燃灯者","破局者","造物者","冲浪者"];
+
+const PERSONAS = {
+  "深耕者": {
+    code: "DEEP",
+    color: "#5B6E63",
+    anchor: "技术/职能型锚定 + 智力刺激、成就感染色",
+    one: "职业安全感来自“我在某个领域确实比别人懂得更深”，而不是来自职位或收入。",
+    habit: "面对新问题，第一反应是“把它搞清楚”，而不是“把它交出去”。会议中通常不是声音最大的人，但一旦开口，往往是在纠正被忽略的事实细节或逻辑漏洞。对外行指导内行有生理级不适感。愿意花三小时解决别人认为“差不多就行”的问题。",
+    opportunity: "在需要专业深度和判断质量的岗位上积累难以替代的信誉。当组织遇到“没人说得清”的问题时，深耕者是那个被想起来的人。专业壁垒形成一种安静的权力——不依赖头衔，而依赖“这件事得问他”。",
+    dilemma: "专业深度的边际收益递减，但惯性拒绝转向。容易在一个已经足够好的答案上继续投入，而组织需要的是“够用就好，快点推进”。被提拔到管理岗后，仍用“做得比下属好”获得安全感，结果自己累垮，团队也没有成长。",
+    solution: "区分“专业问题”与“组织问题”——前者用深度解决，后者用深度解决不了。设立“止损信号”：当额外投入不再改变任何人的决策时，停。身处管理岗时，把“培养一个能替代自己的人”作为与专业产出同等重要的KPI。",
+    direction: "专业技术/研究分析/财务分析/审计/量化研究/数据与系统实现等需要专业深度的方向。",
+    partner: "适合与尊重专业判断、愿意把事实和逻辑放在首位、不靠职权压人的搭档共事。",
+    chromaPref: ["智力刺激","技术深度","成就感","独立性"]
+  },
+  "掌舵者": {
+    code: "HELM",
+    color: "#8B6B67",
+    anchor: "管理型锚定 + 成就感、监督关系、经济报酬染色",
+    one: "对“事情最终往哪走”有天然的责任冲动，享受把分散的力量拧成一个方向的过程。",
+    habit: "进入协作场景会下意识判断“谁是决策者”“链条卡在哪里”“我能不能让这件事动起来”。不害怕做不受欢迎的决定，但会花精力让决定看起来“被参与过”。对责任模糊容忍度极低，宁可自己多扛一点。信息不完整时倾向于先行动、再修正。",
+    opportunity: "在从混乱中建立秩序、从分歧中形成方向的情境中价值被放大。组织变革期、新业务开拓期、跨部门协作僵局时，掌舵者往往是被需要的人。其积累的不是某一项专业技能，而是“让人相信事情能成”的信用。",
+    dilemma: "把“推动”变成“代替”。不断滑入“我来做更快”的陷阱，团队越来越被动，自己越来越疲惫，组织并没有真正获得掌舵能力。当“掌舵”成为身份认同核心，退居二线或放权会被体验为自我价值丧失。",
+    solution: "区分“掌舵”与“划船”——产出不是“我做了多少”，而是“系统在没有我的情况下能运转得多好”。刻意练习“不接球”：用提问把判断权还回去。定期问自己：如果我不在，这件事会停吗？",
+    direction: "项目管理/业务负责人/管理咨询/企业资源计划与流程管理/跨部门协调等需要推动与决策的方向。",
+    partner: "适合与执行细致、信息透明、愿意在既定方向下授权推进的搭档共事。",
+    chromaPref: ["管理","成就感","监督关系","经济报酬"]
+  },
+  "锚定者": {
+    code: "ANCHOR",
+    color: "#8B755D",
+    anchor: "稳定型锚定 + 安全感、生活方式染色",
+    one: "不是没有野心，而是拒绝用不可控的风险去交换“可能更好”。",
+    habit: "面对机会，第一反应不是“能得到什么”，而是“可能失去什么”。对确定性的权重远高于对上限的权重。倾向于在同一组织、同一节奏中积累信任和熟练度。对变化有成本感知——知道每次变化都会消耗隐形的适应成本。",
+    opportunity: "在需要长期信任、稳定交付和制度记忆的岗位上，是组织的“压舱石”。环境剧烈波动时，低波动性反而成为稀缺品质。在依赖关系连续性和操作可靠性的领域，“被人放心”本身就是壁垒。",
+    dilemma: "把“不冒险”误认为“没有代价的选择”。低估“留在原地”的机会成本——行业结构变化时，最大的风险恰恰是不动。稳定型惯性会把“不熟悉”自动编码为“不安全”，系统性过滤掉需要跳跃才能看到的信息和可能性。",
+    solution: "把“风险”从“要不要变”重新定义为“变的代价 vs. 不变的代价”。每年做一次“如果今天重新选择，我还会选现在的位置吗”的假设性复盘。把稳定当作一种资源来配置，而不是当作一种立场来捍卫。",
+    direction: "税务合规/政府会计/财务共享/内控与风控/制度运营等强调稳定、规范与长期信任的方向。",
+    partner: "适合与规则清晰、承诺稳定、不频繁变更目标且重视边界和流程的搭档共事。",
+    chromaPref: ["安全感","生活方式","同事关系","工作环境"]
+  },
+  "独行者": {
+    code: "SOLO",
+    color: "#5F6F7C",
+    anchor: "自主型锚定 + 独立性、生活方式染色",
+    one: "不是不会合作，而是对“被安排”有生理性的低耐受度；宁可承担自由的代价，也不愿意交换服从的便利。",
+    habit: "对“被 micromanage”极其敏感，即使对方善意也会感到根本性不适。协作中更倾向“各自负责、边界清晰”，而不是“随时对齐、频繁同步”。做决定时很少主动寻求共识，默认“我的事我自己判断”。对形式化会议、审批、汇报容忍度偏低。",
+    opportunity: "在需要独立判断、快速响应、在模糊中自行定义问题的领域，效率和质量往往显著高于需要协调的角色。自由职业、远程协作、专家顾问、独立创作、早期创业等形态与独行者天然匹配。真正的优势不是“不需要别人”，而是在没有外部指令时仍能保持方向感。",
+    dilemma: "把“被要求解释”体验为“被控制”。在向上管理或横向协调中付出不必要的摩擦成本——不是能力不足，而是不愿意把“让渡部分自主权”视为协作的必要代价。当自主权成为不可谈判的底线时，可能拒绝“暂时让渡自主权、长期换取更大自主权”的路径。",
+    solution: "区分“自主权被侵犯”与“自主权被交换”。不是所有约束都是控制——有些约束是获得更大行动空间的入场券。进入协作关系前，明确谈判“最小自主权边界”：什么绝对不能让步，什么可以交换。",
+    direction: "数据分析与编程实现/独立研究/专业写作/远程顾问/技术开发等自主性高、可独立交付的方向。",
+    partner: "适合与边界清晰、异步沟通、结果导向、不频繁打断和微观管理的搭档共事。",
+    chromaPref: ["独立性","生活方式","变化性"]
+  },
+  "燃灯者": {
+    code: "LAMP",
+    color: "#9E7B6E",
+    anchor: "服务型锚定 + 利他主义、同事关系染色",
+    one: "工作的意义感必须经过“对别人产生了什么影响”这个通道才能成立；纯粹的商业结果无法替代这种确认。",
+    habit: "做职业决策时会不自觉问“这件事对具体的人有什么好处”。对组织中“被忽略的人”有天然注意力——新人、边缘岗位、承受压力却不会表达的人。协作中倾向先建立关系，再推进任务。对“把人当作资源来优化”的话语有本能抵触。帮助别人后需要的是“看见”而非“回报”。",
+    opportunity: "在需要信任、凝聚和长期关系资本的领域——教育、医疗、社会工作、人力资源、客户成功、社区运营——动机结构与岗位要求高度契合。积累的核心资产是“被信任”，在危机时刻的兑现能力往往被低估。",
+    dilemma: "把“被需要”当成“被认可”。不断承接本不属于自己的情感劳动和实际事务，直到耗竭，然后在一个不被看见的瞬间突然崩塌。帮助者身份成为自我确认方式，以至于“不被需要”时感到存在感真空。",
+    solution: "建立“帮助的边界协议”：答应之前先问“这是我应该做的，还是我可以用‘不’来保护我真正应该做的事”。把“对自己的关照”纳入利他主义的逻辑内部——一个耗竭的燃灯者，无法照亮任何人。",
+    direction: "公共服务/组织发展/人力资源与培训/政府会计/客户成功/公益与社区运营等意义感和关系资本驱动的方向。",
+    partner: "适合与愿意看见他人贡献、关系透明、先建立信任再推进任务、不把帮助视为理所当然的搭档共事。",
+    chromaPref: ["利他","同事关系","监督关系","意义驱动"]
+  },
+  "破局者": {
+    code: "BREAK",
+    color: "#6C6579",
+    anchor: "挑战型锚定 + 变化性、成就感染色",
+    one: "对“已经解决的问题”迅速失去兴趣；真正驱动他的不是赢，而是“这件事还没有被解决”的状态本身。",
+    habit: "在稳定运转的系统中，会不自觉寻找裂缝、瓶颈和“为什么还在用这种方式做”的环节。对“我们一直都是这样做的”有即时质疑反射。职业选择中对“难度”的权重高于对“回报”的权重。享受从“不可能”到“可能”的跨越过程，而不是跨越之后的维持。",
+    opportunity: "在组织转型、危机处理、新市场进入、积弊清理等“需要有人去啃硬骨头”的情境中，是不可替代的启动力量。真正的贡献往往不是任期内建成的稳态，而是打破“这件事不可能”的集体假设。",
+    dilemma: "把“破局”变成唯一的满足来源。局面打开后容易失去投入感，在需要耐心运营和精细打磨的阶段缺席或草率交棒。挑战阈值不断升高——小问题不再带来满足，于是无意识制造或放大冲突来维持刺激。",
+    solution: "接手一个局之前，先定义“什么算破完了”——把“破局”从无限延伸的身份认同，变成一个项目。刻意练习在“局面已经打开”之后多留一段时间，体验维护和打磨带来的另一种满足。",
+    direction: "金融交易/数字化转型/区块链应用/商业分析/创新业务开拓/危机与变革管理等需要挑战和破局的方向。",
+    partner: "适合与抗压、敢于直面冲突、能提供资源和授权、不因短期阻力退缩的搭档共事。",
+    chromaPref: ["挑战","变化性","成就感","管理"]
+  },
+  "造物者": {
+    code: "MAKER",
+    color: "#7E8A78",
+    anchor: "创造型锚定 + 创造性、独立性染色",
+    one: "职业的终极确认不是“我在组织中处于什么位置”，而是“有没有一样东西，是我从无到有做出来的，并且它在我离开之后仍然存在”。",
+    habit: "对“拥有”有强烈需求——不是拥有职位或股权，而是拥有作品。在别人的框架里做事时，会不自觉想“如果我重新设计这个，会是什么样”。对“从零到一”有近乎生理性的渴望，对“从一到一百”的运营优化兴趣寡淡。对“为他人做嫁衣”有深层抵抗。",
+    opportunity: "在需要开创新产品、新品牌、新模式、新内容形态的领域，动机结构是最直接的驱动源。真正的优势不是“有创意”，而是把创意转化为一个可指认的、存在于外部世界的事物的执念。",
+    dilemma: "作品与自我之间的边界过于模糊。作品被批评、被修改、被放弃时，体验到的不是“项目结果不理想”，而是“我被否定了”。对“拥有”的执念使其难以在组织中协作——协作意味着作品是共同的，而共同的作品在心理上并不完全“是我的”。",
+    solution: "区分“作品”与“自我的延伸”——前者可以被修改、迭代、甚至放弃，后者不应随之动摇。启动创造项目前，明确“我在这件事上需要拥有的是什么”：署名权？决策权？最终形态控制权？还是仅仅“它存在过”的确认？",
+    direction: "产品创新/BI与数据产品/AI商科应用/内容与品牌创作/个人理财工具设计等从零到一和作品归属感强的方向。",
+    partner: "适合与尊重创作主导权、能提供资源但不过度干预、愿意明确署名与成果归属的搭档共事。",
+    chromaPref: ["创造性","独立性","成就感","挑战"]
+  },
+  "冲浪者": {
+    code: "WAVE",
+    color: "#6F8A8D",
+    anchor: "生活型锚定 + 生活方式、独立性、变化性染色",
+    one: "不是不努力，而是拒绝把“努力”和“牺牲生活质量”默认绑定；职业是生活的一部分，不是生活的对立面。",
+    habit: "做任何职业承诺前，会先评估它对整体生活结构的影响——时间、地点、节奏、心理余量。对“用现在换未来”的叙事有清醒怀疑。协作中重视灵活性和可协商性，对刚性考勤、无意义在场要求和“用忙碌证明忠诚”的文化有即时疏离。对“成功”的定义高度个人化。",
+    opportunity: "在结果导向、异步协作、远程友好、项目制的工作形态中，能够以较高效率和质量完成工作，同时保持生活结构完整。真正的优势不是“懒”，而是对投入产出比的清醒感知——知道自己在什么条件下产出最好。",
+    dilemma: "被误读为“不投入”，并被系统性低估。在以“可见的忙碌”作为忠诚信号的组织中，容易在晋升、关键机会分配中被跳过。生活型锚定有时会与“逃避困难”合流——工作进入真正需要额外投入的阶段时，“我要保护生活”可能成为体面的退出理由。",
+    solution: "进入职业关系时，把“生活方式条款”前置谈判，而不是事后抵抗。明确告知产出模式和边界，然后用结果兑现信任。诚实审视每一次“保护生活”的决定：是在保护真正珍视的生活结构，还是在回避有能力穿越的困难？",
+    direction: "个人理财/远程顾问/灵活项目制/工具自动化/财务共享与虚拟仿真等结果导向、时间灵活的方向。",
+    partner: "适合与结果导向、尊重时间边界、允许远程/异步、不表演忙碌的搭档共事。",
+    chromaPref: ["生活方式","独立性","变化性","安全感"]
+  }
+};
+
+/* ============================================================
+   2. 60题题库
+   ============================================================ */
+const QUESTIONS = [
+  // ========== 第一部分：40道人格情境题 ==========
+  // 深耕者 1-5
+  { id:1, part:1, persona:"深耕者", type:"行为", stem:"你负责的一个技术方案已经通过了评审，但你在准备材料时注意到一个边缘情况，它不影响当前决策，但如果未来条件变化，可能变成隐患。此时你最可能：",
+    options:[
+      ["A","在评审纪要的“备注”里提一句，然后继续推进手头的事。"],
+      ["B","花半小时把边缘情况的影响范围估算清楚，如果确实可控，就记录在案，不展开。"],
+      ["C","把边缘情况单独拉出来做一个小规模验证，即使这会占用原本用于下一个任务的时间。"],
+      ["D","认为评审已经通过，说明当前信息足够，把注意力完全转到下一件事。"]
+    ], best:["C"], second:["B"] },
+  { id:2, part:1, persona:"深耕者", type:"行为", stem:"团队讨论一个方案，有人提出一个听起来合理但缺少依据的结论，其他人点头。你最可能：",
+    options:[
+      ["A","当场指出依据不足，要求补数据或说明推理。"],
+      ["B","会后私下找对方确认，避免当场让对方难堪。"],
+      ["C","记下来，如果这个结论真的影响决策再提。"],
+      ["D","不介入，反正不是我的领域。"]
+    ], best:["A"], second:["B"] },
+  { id:3, part:1, persona:"深耕者", type:"决策", stem:"你面临两个项目：一个是你深耕多年的领域，能做出高质量但影响范围小；另一个是新领域，需要学习但组织关注度高。你更可能：",
+    options:[
+      ["A","选前者，因为能发挥深度，做出真正好的东西。"],
+      ["B","选后者，因为成长和曝光更重要。"],
+      ["C","先选前者，但要求保留部分时间研究新领域。"],
+      ["D","看哪个头衔更高、哪个更稳。"]
+    ], best:["A"], second:["C"] },
+  { id:4, part:1, persona:"深耕者", type:"决策", stem:"一个客户要求你用一个你不认同的简化方案快速交付，你的专业判断是长期有风险。你最可能：",
+    options:[
+      ["A","坚持专业判断，提供风险说明，拒绝简化。"],
+      ["B","执行，但书面记录风险，留好边界。"],
+      ["C","执行，但内心降低对项目的投入。"],
+      ["D","直接按客户要求做，不纠结。"]
+    ], best:["A"], second:["B"] },
+  { id:5, part:1, persona:"深耕者", type:"情绪", stem:"你花了很多精力写的技术文档被同事说“太细了，没人看”。你内心最接近：",
+    options:[
+      ["A","有点受伤，但会想是不是表达方式有问题。"],
+      ["B","无所谓，懂的人自然懂。"],
+      ["C","会重新写一个精简版，但保留详细版备查。"],
+      ["D","觉得对方不专业，不值得解释。"]
+    ], best:["A","C"], second:["B"] },
+
+  // 掌舵者 6-10
+  { id:6, part:1, persona:"掌舵者", type:"行为", stem:"团队开会讨论一个没有结论的问题，时间快到了。你最可能：",
+    options:[
+      ["A","直接说“我来定，按X方案，有问题会后提”。"],
+      ["B","让大家投票，少数服从多数。"],
+      ["C","让负责人会后决定，今天先散会。"],
+      ["D","继续讨论，直到形成共识。"]
+    ], best:["A"], second:["B","C"] },
+  { id:7, part:1, persona:"掌舵者", type:"行为", stem:"你发现一个跨部门流程卡在某个环节，没人推动。你最可能：",
+    options:[
+      ["A","主动拉群，明确责任人和时间点。"],
+      ["B","向上级反映，请上级协调。"],
+      ["C","私下提醒相关人，不扩大范围。"],
+      ["D","不管，不是我的事。"]
+    ], best:["A"], second:["C"] },
+  { id:8, part:1, persona:"掌舵者", type:"决策", stem:"一个项目方向有争议，信息不全，但窗口期很短。你最可能：",
+    options:[
+      ["A","先拍板一个方向，快速试错，边做边修正。"],
+      ["B","等更多信息再决定。"],
+      ["C","开会让各方充分讨论，形成共识。"],
+      ["D","交给上级决定。"]
+    ], best:["A"], second:["C"] },
+  { id:9, part:1, persona:"掌舵者", type:"决策", stem:"一个跨部门项目推进了两个月，进展缓慢，各方都在等待“上面给方向”。你并不是正式负责人，但你掌握的信息最多。你最可能：",
+    options:[
+      ["A","继续等待正式负责人召集会议，避免越位。"],
+      ["B","私下找正式负责人沟通，提供你的判断和建议，由他来决定。"],
+      ["C","直接起草一份推进方案，发给所有相关方，附上“如果没人反对，下周一按此执行”。"],
+      ["D","在下次例会上把卡点摆出来，但不提具体方案，推动形成决策。"]
+    ], best:["C"], second:["B"] },
+  { id:10, part:1, persona:"掌舵者", type:"情绪", stem:"你被安排在一个没有决策权的岗位上，但事情又需要有人推动。你内心：",
+    options:[
+      ["A","烦躁，想尽快改变现状。"],
+      ["B","接受，做好执行。"],
+      ["C","在权限内尽量推动。"],
+      ["D","无所谓，反正不用我负责。"]
+    ], best:["A"], second:["C"] },
+
+  // 锚定者 11-15
+  { id:11, part:1, persona:"锚定者", type:"行为", stem:"公司准备调整组织架构，你的岗位可能变化。你最可能：",
+    options:[
+      ["A","主动了解变化细节，评估影响。"],
+      ["B","等待公司安排，相信会有合理方案。"],
+      ["C","开始看外部机会，以防万一。"],
+      ["D","找领导表达希望稳定，不希望被调整。"]
+    ], best:["B"], second:["D"] },
+  { id:12, part:1, persona:"锚定者", type:"行为", stem:"一个同事劝你一起跳槽到一家初创公司，薪资高但风险大。你最可能：",
+    options:[
+      ["A","婉拒，现在稳定，不想冒险。"],
+      ["B","认真了解，但大概率不会动。"],
+      ["C","会考虑，如果团队靠谱、方向清晰。"],
+      ["D","立刻心动，高薪就是机会。"]
+    ], best:["A"], second:["B"] },
+  { id:13, part:1, persona:"锚定者", type:"决策", stem:"你收到一个外部机会：薪资涨幅明显，岗位内容与当前相似，但公司处于早期阶段，业务模式尚未验证。你现在的工作稳定、节奏可控、人际关系良好。你最可能：",
+    options:[
+      ["A","几乎不会认真考虑。稳定本身就是我现在最看重的东西，涨幅不足以抵消不确定性。"],
+      ["B","会认真了解，但除非新机会的确定性达到“即使失败也能承受”的程度，否则不会动。"],
+      ["C","会把它当作一个谈判筹码，在现公司争取更好的条件。"],
+      ["D","会认真考虑，因为“早期阶段”意味着更大的上升空间，稳定不是我的首要考量。"]
+    ], best:["A"], second:["B"] },
+  { id:14, part:1, persona:"锚定者", type:"决策", stem:"你有一个机会调到新业务部门，更有前景但需要重新证明自己。你最可能：",
+    options:[
+      ["A","不去，现在的位置熟悉且安全。"],
+      ["B","去，但要求保留回原部门的退路。"],
+      ["C","去，机会难得，愿意承担风险。"],
+      ["D","看薪资和头衔再决定。"]
+    ], best:["A"], second:["B"] },
+  { id:15, part:1, persona:"锚定者", type:"情绪", stem:"你所在的行业出现技术变革，很多人开始学习新技能。你内心：",
+    options:[
+      ["A","有点焦虑，但会先观察。"],
+      ["B","焦虑，马上开始学。"],
+      ["C","不太担心，现有经验还有价值。"],
+      ["D","无所谓，变化没那么快。"]
+    ], best:["C"], second:["A"] },
+
+  // 独行者 16-20
+  { id:16, part:1, persona:"独行者", type:"行为", stem:"团队要求每天站会同步进展。你最可能：",
+    options:[
+      ["A","按时参加，简短汇报。"],
+      ["B","觉得浪费时间，但会参加。"],
+      ["C","建议改为异步周报，减少同步会议。"],
+      ["D","经常缺席，觉得没必要。"]
+    ], best:["C"], second:["B"] },
+  { id:17, part:1, persona:"独行者", type:"行为", stem:"一个跨部门项目需要频繁协调，你被拉进群。你最可能：",
+    options:[
+      ["A","只在自己负责的节点发言，其余时间免打扰。"],
+      ["B","主动承担协调，推动大家对齐。"],
+      ["C","退群，让负责人单线联系我。"],
+      ["D","设置免打扰，偶尔看。"]
+    ], best:["A"], second:["D"] },
+  { id:18, part:1, persona:"独行者", type:"决策", stem:"两个工作机会：一个是大公司，流程规范但审批多；一个是小团队，自由度高但资源少。你更可能：",
+    options:[
+      ["A","选小团队，自由和自主权更重要。"],
+      ["B","选大公司，平台和规范更重要。"],
+      ["C","看薪资。"],
+      ["D","看哪个能远程。"]
+    ], best:["A"], second:["D"] },
+  { id:19, part:1, persona:"独行者", type:"决策", stem:"上级要求你每天汇报工作细节。你最可能：",
+    options:[
+      ["A","配合，但尽量简化汇报。"],
+      ["B","明确拒绝，要求改为周报。"],
+      ["C","表面配合，实际按自己节奏做。"],
+      ["D","直接考虑换工作。"]
+    ], best:["B"], second:["C"] },
+  { id:20, part:1, persona:"独行者", type:"情绪", stem:"你的上级开始每天下午五点给你发一条“今天进展怎么样”的消息。内容本身不苛刻，但你每次看到那条消息弹出来时，内心最接近的感受是：",
+    options:[
+      ["A","有点烦，但会简短回复，尽量不让它影响工作节奏。"],
+      ["B","一种被监视的不适感，即使我知道对方没有恶意，也会开始下意识地调整自己的工作节奏来“配合”这种关注。"],
+      ["C","无所谓，回复就是了，这只是例行沟通。"],
+      ["D","会主动约一次沟通，明确说明我的工作节奏和汇报方式，希望调整为按周同步。"]
+    ], best:["B"], second:["D"] },
+
+  // 燃灯者 21-25
+  { id:21, part:1, persona:"燃灯者", type:"行为", stem:"团队里有一位同事最近状态明显下滑，交付质量在下降，但没有人提起。你和他不算亲近，你的本职工作也已经饱和。你最可能：",
+    options:[
+      ["A","在合适的时机私下问一句，不追问，但让他知道有人注意到了。"],
+      ["B","如果他的下滑开始影响到我的工作，我会向上级客观反馈；如果没有影响到我，我不介入。"],
+      ["C","主动找他聊，花时间听他说，并帮他梳理一下手头的事情。"],
+      ["D","不介入，这是管理者应该处理的事，同事关系的边界应该清晰。"]
+    ], best:["C"], second:["A"] },
+  { id:22, part:1, persona:"燃灯者", type:"行为", stem:"一个新同事入职，没人带他熟悉环境。你最可能：",
+    options:[
+      ["A","主动带他吃午饭，介绍同事和流程。"],
+      ["B","告诉他有问题可以问你。"],
+      ["C","忙自己的，HR会安排。"],
+      ["D","提醒领导安排人带。"]
+    ], best:["A"], second:["B"] },
+  { id:23, part:1, persona:"燃灯者", type:"决策", stem:"你有机会晋升到一个管理岗，但需要减少和一线客户的直接接触。你更可能：",
+    options:[
+      ["A","犹豫，因为喜欢直接帮助客户。"],
+      ["B","接受，管理岗能帮更多人。"],
+      ["C","拒绝，不想离开一线。"],
+      ["D","看薪资和头衔。"]
+    ], best:["A","C"], second:["B"] },
+  { id:24, part:1, persona:"燃灯者", type:"决策", stem:"团队要裁掉一个人，你知道他家里困难但绩效确实差。你最可能：",
+    options:[
+      ["A","尽量帮他争取改进期。"],
+      ["B","按制度执行，不掺杂个人情感。"],
+      ["C","私下帮他找下家、写推荐。"],
+      ["D","不参与，交给HR和上级。"]
+    ], best:["A"], second:["C"] },
+  { id:25, part:1, persona:"燃灯者", type:"情绪", stem:"你帮助过的同事在关键时刻没有支持你。你内心：",
+    options:[
+      ["A","失望，但会理解对方可能有难处。"],
+      ["B","很受伤，会重新评估这段关系。"],
+      ["C","无所谓，帮人不是为了回报。"],
+      ["D","会直接问他为什么。"]
+    ], best:["A"], second:["B"] },
+
+  // 破局者 26-30
+  { id:26, part:1, persona:"破局者", type:"行为", stem:"你接手一个成熟但沉闷的业务，大家都在按部就班。你最可能：",
+    options:[
+      ["A","先找几个明显低效的环节开刀。"],
+      ["B","维持现状，先观察。"],
+      ["C","提出一个大胆的重构方案。"],
+      ["D","先和团队聊，了解为什么不改。"]
+    ], best:["A","C"], second:["D"] },
+  { id:27, part:1, persona:"破局者", type:"行为", stem:"公司里有一个“老大难”问题，没人愿意碰。你最可能：",
+    options:[
+      ["A","主动请缨，接下来试试。"],
+      ["B","觉得应该有人解决，但不一定是我。"],
+      ["C","私下研究，有方案再说。"],
+      ["D","避开，不给自己找麻烦。"]
+    ], best:["A"], second:["C"] },
+  { id:28, part:1, persona:"破局者", type:"决策", stem:"你接手了一个运行了三年、产出稳定但所有人都私下抱怨“流程太重”的项目。你的评估是：流程确实有冗余，但改革会触动两个资深成员的既得利益。你最可能：",
+    options:[
+      ["A","先不动结构，在现有流程内找几个可以快速优化的“低垂果实”，积累信任后再谈大的。"],
+      ["B","直接把冗余环节列出来，提出简化方案，在项目会上公开讨论，让分歧摆到桌面上。"],
+      ["C","先分别和两位资深成员一对一聊，了解他们的顾虑，再决定要不要推、推到什么程度。"],
+      ["D","认为“稳定运行三年”本身就是一个信号，可能不需要根本性改革，微调即可。"]
+    ], best:["B"], second:["A"] },
+  { id:29, part:1, persona:"破局者", type:"决策", stem:"两个项目：一个难度高但成功影响大，一个难度低但稳拿奖金。你更可能：",
+    options:[
+      ["A","选高难度，因为值得挑战。"],
+      ["B","选低难度，稳拿结果。"],
+      ["C","看团队和资源再决定。"],
+      ["D","看领导更重视哪个。"]
+    ], best:["A"], second:[] },
+  { id:30, part:1, persona:"破局者", type:"情绪", stem:"你刚解决了一个大问题，团队进入平稳期。你内心：",
+    options:[
+      ["A","有点无聊，想找下一个挑战。"],
+      ["B","享受稳定，终于可以松口气。"],
+      ["C","开始规划下一步，防止问题反弹。"],
+      ["D","担心出错，保持警惕。"]
+    ], best:["A"], second:["C"] },
+
+  // 造物者 31-35
+  { id:31, part:1, persona:"造物者", type:"行为", stem:"你被分配到一个维护性岗位，工作内容是优化别人做的系统。你最可能：",
+    options:[
+      ["A","在维护中寻找可以重新设计的部分。"],
+      ["B","按部就班维护，不出错就好。"],
+      ["C","申请调岗，去做从零到一的事。"],
+      ["D","自己业余做项目，满足创造欲。"]
+    ], best:["A","D"], second:["C"] },
+  { id:32, part:1, persona:"造物者", type:"行为", stem:"团队要做一个新项目，但方向由上级定好了。你最可能：",
+    options:[
+      ["A","在框架内做出自己的风格和印记。"],
+      ["B","争取参与方向制定，把想法放进去。"],
+      ["C","执行，按既定方向做。"],
+      ["D","没兴趣，应付一下。"]
+    ], best:["A","B"], second:["C"] },
+  { id:33, part:1, persona:"造物者", type:"决策", stem:"你有机会独立负责一个从零到一的新产品，但资源有限；另一个是加入成熟产品团队，资源充足但只能做局部。你更可能：",
+    options:[
+      ["A","选从零到一，拥有感和创造空间更重要。"],
+      ["B","选成熟团队，资源充足、成功率高。"],
+      ["C","看薪资。"],
+      ["D","看头衔。"]
+    ], best:["A"], second:[] },
+  { id:34, part:1, persona:"造物者", type:"决策", stem:"你的作品被要求署名团队，不能突出个人。你最可能：",
+    options:[
+      ["A","接受，但保留自己的版本和过程记录。"],
+      ["B","拒绝，坚持个人署名。"],
+      ["C","争取署名，至少在某些场合明确归属。"],
+      ["D","无所谓，作品做出来就行。"]
+    ], best:["B","C"], second:["A"] },
+  { id:35, part:1, persona:"造物者", type:"情绪", stem:"你花了半年做出来的一个作品（产品/方案/内容项目），被上级要求做一处你强烈不认同的修改。你内心最接近的反应是：",
+    options:[
+      ["A","不舒服，但会执行，然后尽量不再去想这件事。"],
+      ["B","会执行，但会花精力确保修改后的版本仍然保留我认可的核心部分。"],
+      ["C","会强烈抗拒，宁可承担后果，也不愿意让一个不属于我的东西署上我的名字。"],
+      ["D","会把这视为一个信号：也许这个地方不适合继续做我想做的东西。"]
+    ], best:["C"], second:["D"] },
+
+  // 冲浪者 36-40
+  { id:36, part:1, persona:"冲浪者", type:"行为", stem:"公司要求全员每天打卡坐班，但你的工作可以远程完成。你最可能：",
+    options:[
+      ["A","遵守，但内心不满。"],
+      ["B","申请远程，说明理由。"],
+      ["C","表面遵守，偶尔远程。"],
+      ["D","考虑换工作，找更自由的。"]
+    ], best:["B","D"], second:["A"] },
+  { id:37, part:1, persona:"冲浪者", type:"行为", stem:"一个项目需要连续加班一个月。你最可能：",
+    options:[
+      ["A","拒绝，说明生活安排。"],
+      ["B","接受，但设定加班上限。"],
+      ["C","接受，全力投入。"],
+      ["D","找借口退出。"]
+    ], best:["A","B"], second:["C"] },
+  { id:38, part:1, persona:"冲浪者", type:"决策", stem:"一个对你职业发展有明显帮助的机会，需要你在未来三个月内每周投入两个晚上参加行业社交活动。你目前的晚间时间有固定的个人安排。你最可能：",
+    options:[
+      ["A","接受，三个月是有限的，为了发展暂时调整生活节奏是合理的。"],
+      ["B","会评估这两个晚上是否真的不可替代；如果可以换一种方式达到同样效果，我会选择替代方案。"],
+      ["C","几乎会拒绝。我的晚间时间是我生活结构的一部分，不打算为职业机会让渡。"],
+      ["D","会接受，但提前设定明确的退出条件：如果三个月内没有产生实质回报，就停止。"]
+    ], best:["C"], second:["B"] },
+  { id:39, part:1, persona:"冲浪者", type:"决策", stem:"两个机会：一个薪资高但需要频繁出差；一个薪资一般但时间自由。你更可能：",
+    options:[
+      ["A","选自由，时间自主更重要。"],
+      ["B","选薪资，高薪能解决很多问题。"],
+      ["C","看发展空间。"],
+      ["D","看团队氛围。"]
+    ], best:["A"], second:[] },
+  { id:40, part:1, persona:"冲浪者", type:"情绪", stem:"你看到同事为了晋升拼命加班。你内心：",
+    options:[
+      ["A","不理解，但尊重。"],
+      ["B","有点焦虑，是不是自己不够努力。"],
+      ["C","觉得不值得，生活更重要。"],
+      ["D","无所谓，各有各的选择。"]
+    ], best:["C"], second:["A"] },
+
+  // ========== 第二部分：8道价值观染色题 ==========
+  { id:41, part:2, tag:"价值观染色", stem:"以下四项中，如果只能保留一项，你最不愿意放弃的是：",
+    options:[
+      ["A","在工作中持续接触到让我“想不明白、想搞清楚”的问题。"],
+      ["B","我的工作成果能够被明确地归因到“是我做的”。"],
+      ["C","我的工作节奏和方式由我自己决定，不被人反复干预。"],
+      ["D","我的工作对某些具体的人产生了我能看到的好处。"]
+    ], valueMap:{A:"智力刺激",B:"成就感",C:"独立性",D:"利他"} },
+  { id:42, part:2, tag:"价值观染色", stem:"以下四项，你最不愿意放弃：",
+    options:[
+      ["A","稳定的收入和保障。"],
+      ["B","有挑战性的工作。"],
+      ["C","和谐的同事关系。"],
+      ["D","较高的社会声誉。"]
+    ], valueMap:{A:"安全感",B:"挑战",C:"同事关系",D:"声誉"} },
+  { id:43, part:2, tag:"价值观染色", stem:"以下四项，你最不愿意放弃：",
+    options:[
+      ["A","能不断学习新东西。"],
+      ["B","能自主决定工作方式。"],
+      ["C","能帮助他人。"],
+      ["D","能获得高额报酬。"]
+    ], valueMap:{A:"智力刺激",B:"独立性",C:"利他",D:"经济报酬"} },
+  { id:44, part:2, tag:"价值观染色", stem:"以下四项，你最不愿意放弃：",
+    options:[
+      ["A","工作有创造性。"],
+      ["B","工作有安全感。"],
+      ["C","工作有晋升机会。"],
+      ["D","工作环境舒适。"]
+    ], valueMap:{A:"创造性",B:"安全感",C:"成就感",D:"工作环境"} },
+  { id:45, part:2, tag:"价值观染色", stem:"以下四项，你最不愿意放弃：",
+    options:[
+      ["A","能独立完成而不是被监督。"],
+      ["B","能带领团队。"],
+      ["C","能服务社会。"],
+      ["D","能获得认可。"]
+    ], valueMap:{A:"独立性",B:"管理",C:"利他",D:"声誉"} },
+  { id:46, part:2, tag:"价值观染色", stem:"以下四项，你最不愿意放弃：",
+    options:[
+      ["A","工作节奏由自己掌控。"],
+      ["B","工作内容有变化。"],
+      ["C","工作有明确晋升路径。"],
+      ["D","工作能积累专业深度。"]
+    ], valueMap:{A:"生活方式",B:"变化性",C:"成就感",D:"技术深度"} },
+  { id:47, part:2, tag:"价值观染色", stem:"以下四项，你最不愿意放弃：",
+    options:[
+      ["A","同事关系融洽。"],
+      ["B","上级公平。"],
+      ["C","收入高于同行。"],
+      ["D","工作有意义。"]
+    ], valueMap:{A:"同事关系",B:"监督关系",C:"经济报酬",D:"利他"} },
+  { id:48, part:2, tag:"价值观染色", stem:"以下四项，你最不愿意放弃：",
+    options:[
+      ["A","能做出属于自己的作品。"],
+      ["B","能解决别人解决不了的问题。"],
+      ["C","能获得稳定生活。"],
+      ["D","能影响他人。"]
+    ], valueMap:{A:"创造性",B:"挑战",C:"安全感",D:"管理"} },
+
+  // ========== 第三部分：12道潜力/人际补充题 ==========
+  { id:49, part:3, dim:"潜力", tag:"学习敏捷", stem:"公司引入一个你完全没接触过的新工具，并要求两周内用它交付。你最可能：",
+    options:[
+      ["A","立刻上手，边用边查，先做出一个能跑的最小版本。"],
+      ["B","先系统看文档和教程，再动手。"],
+      ["C","等团队里有人用熟后请教。"],
+      ["D","尽量避开，继续用旧工具完成。"]
+    ] },
+  { id:50, part:3, dim:"潜力", tag:"影响感召", stem:"你没有任何职权，但你认为一个跨部门做法明显有问题，需要改变。你最可能：",
+    options:[
+      ["A","找到关键决策者，用数据和案例说服他。"],
+      ["B","在群里公开提出，让更多人看到。"],
+      ["C","私下提醒相关人，不扩大范围。"],
+      ["D","不介入，反正不由我负责。"]
+    ] },
+  { id:51, part:3, dim:"潜力", tag:"复原韧性", stem:"你连续两个项目都未达预期，上级开始质疑你的判断。你最可能：",
+    options:[
+      ["A","复盘原因，调整方法，尽快做出一个小胜仗。"],
+      ["B","先稳住情绪，按部就班把手里的事做好。"],
+      ["C","感到挫败，考虑换个环境。"],
+      ["D","不太在意，项目成败因素很多。"]
+    ] },
+  { id:52, part:3, dim:"潜力", tag:"资源整合", stem:"项目预算被砍掉一半，但目标不变。你最可能：",
+    options:[
+      ["A","重新盘点内部资源，找可以交换和借力的环节。"],
+      ["B","向上级说明目标不可能，要求调整。"],
+      ["C","砍掉部分目标，保核心。"],
+      ["D","先按原计划做，走一步看一步。"]
+    ] },
+  { id:53, part:3, dim:"潜力", tag:"跨界迁移", stem:"你在A领域积累的方法，被要求用来解决B领域的问题。你最可能：",
+    options:[
+      ["A","先找两个领域的结构相似处，做类比迁移。"],
+      ["B","先按B领域原有做法做，再局部引入A方法。"],
+      ["C","觉得跨度太大，不太可行。"],
+      ["D","拒绝，认为不专业。"]
+    ] },
+  { id:54, part:3, dim:"潜力", tag:"意义驱动", stem:"一个项目商业回报一般，但能切实帮助一群具体的人。你最可能：",
+    options:[
+      ["A","愿意投入，意义感本身就是回报。"],
+      ["B","会做，但要求同时有合理商业回报。"],
+      ["C","看上级是否重视再决定。"],
+      ["D","不太愿意，回报太低。"]
+    ] },
+  { id:55, part:3, dim:"人际", tag:"协作共建", stem:"一个协作任务分工不清，几个人都在等别人先动。你最可能：",
+    options:[
+      ["A","主动提议把分工和截止时间写清楚。"],
+      ["B","先做自己认为该做的部分。"],
+      ["C","等负责人来安排。"],
+      ["D","不主动，避免越界。"]
+    ] },
+  { id:56, part:3, dim:"人际", tag:"冲突转化", stem:"你发现同事把你的核心贡献在汇报中说成自己的。你最可能：",
+    options:[
+      ["A","当场补充事实，把归属说清楚，但不攻击对方。"],
+      ["B","会后单独找他沟通，要求下次注意。"],
+      ["C","记下来，找机会向上级说明。"],
+      ["D","算了，不想撕破脸。"]
+    ] },
+  { id:57, part:3, dim:"人际", tag:"信任建立", stem:"你加入一个新团队，成员对你客气但保持距离。你最可能：",
+    options:[
+      ["A","先主动承担一件对大家有帮助的小事，用行动建立信任。"],
+      ["B","先观察团队规则和关键人物，再决定怎么融入。"],
+      ["C","保持礼貌，等别人主动靠近。"],
+      ["D","只谈工作，不刻意建立关系。"]
+    ] },
+  { id:58, part:3, dim:"人际", tag:"边界守护", stem:"一位同事频繁找你帮忙，已经影响你的本职任务。你最可能：",
+    options:[
+      ["A","明确说明当前优先级，约定可帮忙的时间范围。"],
+      ["B","尽量帮，但私下加班补自己的任务。"],
+      ["C","直接拒绝，让他找别人。"],
+      ["D","不拒绝也不投入，拖着。"]
+    ] },
+  { id:59, part:3, dim:"人际", tag:"向上影响", stem:"你发现上级的方案有一个明显漏洞，但会上没人提。你最可能：",
+    options:[
+      ["A","会后私下用事实和替代方案向上级说明。"],
+      ["B","会上直接指出，让所有人讨论。"],
+      ["C","委婉提醒，但不坚持。"],
+      ["D","不说，执行就好。"]
+    ] },
+  { id:60, part:3, dim:"人际", tag:"网络连接", stem:"行业里有一个对你发展有帮助的交流活动，但需要占用个人时间。你最可能：",
+    options:[
+      ["A","参加，并主动认识两三个关键的人。"],
+      ["B","参加，但主要听内容，不主动社交。"],
+      ["C","看是否有熟人一起去。"],
+      ["D","不去，个人时间更重要。"]
+    ] }
+];
+
+/* ============================================================
+   3. 真实选课目录与标签映射（来自两张选课图）
+   ============================================================ */
+const COURSE_CATALOG = [
+  {code:"BUS1003A", name:"宏观经济学", category:"经管类", attr:"选修", credit:2, term:2, tags:["经济报酬","掌舵者","锚定者","影响感召"]},
+  {code:"BUS2101A", name:"组织行为学", category:"经管类", attr:"选修", credit:2, term:3, tags:["管理","同事关系","燃灯者","掌舵者","协作共建","冲突转化","信任建立"]},
+  {code:"BUS3034A", name:"整合思维应用与实践", category:"经管类", attr:"选修", credit:2, term:3, tags:["资源整合","跨界迁移","破局者","掌舵者","燃灯者","影响感召","协作共建","向上影响"]},
+  {code:"BUS1011A", name:"商法", category:"经管类", attr:"选修", credit:2, term:4, tags:["安全感","锚定者","冲突转化","边界守护","燃灯者"]},
+  {code:"BUS3023A", name:"金融交易与实践", category:"经管类", attr:"选修", credit:1, term:5, tags:["挑战","变化性","破局者","网络连接"]},
+  {code:"BUS3036A", name:"AI工具与商科应用", category:"经管类", attr:"选修", credit:1, term:5, tags:["学习敏捷","跨界迁移","造物者","冲浪者","破局者","网络连接"]},
+  {code:"MGT2202A", name:"企业资源计划 ERP", category:"经管类", attr:"选修", credit:2, term:5, tags:["管理","资源整合","掌舵者","锚定者","协作共建","网络连接"]},
+  {code:"MGT2002B", name:"商务分析与决策", category:"经管类", attr:"选修", credit:3, term:6, tags:["管理","资源整合","掌舵者","破局者","影响感召","冲突转化","向上影响"]},
+  {code:"ACC1003A", name:"高级财务会计", category:"专业类", attr:"限选", credit:3, term:4, tags:["技术深度","成就感","深耕者","锚定者","复原韧性"]},
+  {code:"ACC3012A", name:"财务管理与Python实现", category:"专业类", attr:"选修", credit:2, term:4, tags:["技术深度","学习敏捷","跨界迁移","独行者","造物者","深耕者"]},
+  {code:"ACC1006A", name:"税法", category:"专业类", attr:"选修", credit:2, term:5, tags:["技术深度","安全感","锚定者","深耕者","复原韧性","边界守护"]},
+  {code:"ACC3007A", name:"财务报表分析", category:"专业类", attr:"选修", credit:2, term:5, tags:["技术深度","深耕者","复原韧性","冲突转化"]},
+  {code:"ACC3010B", name:"政府会计", category:"专业类", attr:"选修", credit:2, term:5, tags:["利他","意义驱动","燃灯者","锚定者","信任建立"]},
+  {code:"ACC2002A", name:"国际财务管理", category:"专业类", attr:"选修", credit:2, term:6, tags:["挑战","破局者","掌舵者","复原韧性","向上影响"]},
+  {code:"ACC2008A", name:"财务共享与虚拟仿真", category:"专业类", attr:"选修", credit:2, term:6, tags:["资源整合","锚定者","掌舵者","协作共建","边界守护","冲浪者"]},
+  {code:"ACC3011C", name:"专业论文阅读与写作（会计）", category:"专业类", attr:"限选", credit:2, term:6, tags:["技术深度","智力刺激","深耕者","独行者","边界守护","学习敏捷"]},
+  {code:"ACC3017A", name:"大数据个人理财", category:"专业类", attr:"选修", credit:2, term:6, tags:["生活方式","冲浪者","造物者","意义驱动","信任建立"]},
+  {code:"ACC3018A", name:"基于BI的管理会计", category:"专业类", attr:"选修", credit:2, term:6, tags:["资源整合","跨界迁移","掌舵者","造物者","深耕者"]},
+  {code:"ACC3019A", name:"智能财务决策", category:"专业类", attr:"选修", credit:2, term:6, tags:["资源整合","破局者","掌舵者","造物者","向上影响"]},
+  {code:"ACC3020A", name:"MySQL数据库程序设计", category:"技术类", attr:"选修", credit:2, term:4, tags:["技术深度","学习敏捷","独行者","深耕者","造物者"]},
+  {code:"ACC1010A", name:"机器学习与自然语言处理", category:"技术类", attr:"选修", credit:2, term:5, tags:["技术深度","学习敏捷","跨界迁移","深耕者","独行者","造物者"]},
+  {code:"IET3025A", name:"区块链", category:"技术类", attr:"选修", credit:3, term:6, tags:["挑战","变化性","破局者","独行者","造物者","网络连接"]}
+];
+
+const PERSONA_TAGS = {
+  "深耕者": ["技术深度","智力刺激","学习敏捷","复原韧性","深耕者"],
+  "掌舵者": ["管理","资源整合","影响感召","向上影响","掌舵者"],
+  "锚定者": ["安全感","边界守护","复原韧性","锚定者"],
+  "独行者": ["独立性","边界守护","学习敏捷","独行者"],
+  "燃灯者": ["利他","信任建立","意义驱动","燃灯者"],
+  "破局者": ["挑战","变化性","资源整合","破局者"],
+  "造物者": ["创造性","跨界迁移","学习敏捷","造物者"],
+  "冲浪者": ["生活方式","边界守护","学习敏捷","冲浪者"]
+};
+
+const POTENTIAL_DIRECTIONS = {
+  "学习敏捷": "研究分析、数据工具应用、财务数字化等需要快速学习新工具的方向",
+  "影响感召": "项目管理、跨部门协调、业务推动、组织发展等需要影响他人的方向",
+  "复原韧性": "审计、财务分析、税务合规、危机处理等需要长期抗压和稳定的方向",
+  "资源整合": "企业资源计划、管理会计、智能财务决策、平台运营等需要整合资源的方向",
+  "跨界迁移": "财务管理与Python、AI商科应用、BI分析、区块链应用等跨界方向",
+  "意义驱动": "政府会计、公共服务、组织发展、客户成功等意义感较强的方向"
+};
+
+const PARTNER_TRAITS = {
+  "协作共建": "适合与愿意先约定规则、分工清晰、共同对结果负责的搭档共事",
+  "冲突转化": "适合与愿意把分歧摆到桌面、对事不对人、不搞背后动作的搭档共事",
+  "信任建立": "适合与重视长期关系、愿意先付出信任、沟通透明的搭档共事",
+  "边界守护": "适合与尊重时间边界、先约定后协作、不临时加塞的搭档共事",
+  "向上影响": "适合与愿意听事实和替代方案、不只看立场的管理者共事",
+  "网络连接": "适合与愿意主动引荐、开放资源、擅长外部连接的搭档共事"
+};
+
+const POTENTIAL_ORDER = ["学习敏捷","影响感召","复原韧性","资源整合","跨界迁移","意义驱动"];
+const INTERPERSONAL_ORDER = ["协作共建","冲突转化","信任建立","边界守护","向上影响","网络连接"];
+const VALUE_ORDER = ["智力刺激","成就感","独立性","利他","安全感","挑战","同事关系","声誉","经济报酬","创造性","工作环境","管理","生活方式","变化性","技术深度","监督关系"];
+
+/* ============================================================
+   4. 状态与 DOM 工具
+   ============================================================ */
+const TOTAL = 60;
+const state = {
+  current: 0,
+  answers: Array(TOTAL).fill(null),
+  result: null
+};
+
+const $ = (id) => document.getElementById(id);
+let toastTimer = null;
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function showScreen(name) {
+  ["intro","quiz","result"].forEach(s => {
+    $("screen-" + s).classList.toggle("hidden", s !== name);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ============================================================
+   5. 题目渲染与导航
+   ============================================================ */
+function renderQuestion() {
+  const idx = state.current;
+  const q = QUESTIONS[idx];
+
+  let partName = "";
+  if (q.part === 1) partName = "第一部分 · 职场人格情境";
+  else if (q.part === 2) partName = "第二部分 · 职业价值观染色";
+  else partName = "第三部分 · 潜力与人际风格";
+
+  $("part-badge").textContent = partName;
+  $("q-counter").textContent = (idx + 1) + " / " + TOTAL;
+  $("progress-fill").style.width = ((idx) / TOTAL * 100) + "%";
+
+  const typeLine = $("q-type-line");
+  typeLine.innerHTML = "";
+  if (q.part === 1) {
+    const t1 = document.createElement("span");
+    t1.className = "q-dim-tag accent";
+    t1.textContent = q.persona + "维度";
+    const t2 = document.createElement("span");
+    t2.className = "q-dim-tag";
+    t2.textContent = q.type + "情境";
+    typeLine.appendChild(t1);
+    typeLine.appendChild(t2);
+  } else if (q.part === 2) {
+    const t1 = document.createElement("span");
+    t1.className = "q-dim-tag accent";
+    t1.textContent = "职业价值观排序";
+    typeLine.appendChild(t1);
+  } else {
+    const t1 = document.createElement("span");
+    t1.className = "q-dim-tag accent";
+    t1.textContent = q.dim + "标签 · " + q.tag;
+    typeLine.appendChild(t1);
+  }
+
+  $("question-title").textContent = q.stem;
+
+  const list = $("options-list");
+  list.innerHTML = "";
+  q.options.forEach(([letter, text]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-card" + (state.answers[idx] === letter ? " selected" : "");
+    btn.dataset.letter = letter;
+    btn.innerHTML = '<span class="opt-letter">' + letter + '</span><span class="opt-text">' + text + '</span>';
+    btn.addEventListener("click", () => selectOption(letter, true));
+    list.appendChild(btn);
+  });
+
+  $("btn-prev").disabled = idx === 0;
+  $("btn-next").textContent = idx === TOTAL - 1 ? "查看结果" : "下一题";
+}
+
+function selectOption(letter, autoAdvance) {
+  const idx = state.current;
+  state.answers[idx] = letter;
+  document.querySelectorAll("#options-list .option-card").forEach(el => {
+    el.classList.toggle("selected", el.dataset.letter === letter);
+  });
+  if (autoAdvance) {
+    if (idx < TOTAL - 1) {
+      setTimeout(() => {
+        if (state.answers[idx] === letter && state.current === idx) {
+          state.current++;
+          renderQuestion();
+        }
+      }, 300);
+    }
+  }
+}
+
+function nextQuestion() {
+  const idx = state.current;
+  if (!state.answers[idx]) {
+    showToast("请先选择一个最符合你的选项");
+    return;
+  }
+  if (idx < TOTAL - 1) {
+    state.current++;
+    renderQuestion();
+  } else {
+    // 检查是否全部作答
+    const firstUnanswered = state.answers.findIndex(a => !a);
+    if (firstUnanswered !== -1) {
+      showToast("还有题目未作答，已跳转到第 " + (firstUnanswered + 1) + " 题");
+      state.current = firstUnanswered;
+      renderQuestion();
+      return;
+    }
+    calculateAndShowResult();
+  }
+}
+
+function prevQuestion() {
+  if (state.current > 0) {
+    state.current--;
+    renderQuestion();
+  }
+}
+
+/* ============================================================
+   6. 计分与推荐逻辑
+   ============================================================ */
+function sortByScoreAndOrder(scoreMap, orderArr) {
+  return orderArr.slice().sort((a, b) => {
+    const diff = (scoreMap[b] || 0) - (scoreMap[a] || 0);
+    if (diff !== 0) return diff;
+    return orderArr.indexOf(a) - orderArr.indexOf(b);
+  });
+}
+
+function computeResult() {
+  // 1) 第一部分：人格得分
+  const personaScore = {};
+  PERSONA_ORDER.forEach(p => personaScore[p] = 0);
+
+  for (let i = 0; i < 40; i++) {
+    const q = QUESTIONS[i];
+    const ans = state.answers[i];
+    if (!ans) continue;
+    const p = q.persona;
+    if (q.best.includes(ans)) {
+      personaScore[p] += 3;
+    } else if (q.second && q.second.includes(ans)) {
+      personaScore[p] += 2;
+    }
+  }
+
+  // 2) 第二部分：价值观染色
+  const valueCount = {};
+  for (let i = 40; i < 48; i++) {
+    const q = QUESTIONS[i];
+    const ans = state.answers[i];
+    if (!ans) continue;
+    const tag = q.valueMap[ans];
+    if (tag) valueCount[tag] = (valueCount[tag] || 0) + 1;
+  }
+
+  // 3) 第三部分：潜力/人际标签
+  const potentialScore = {};
+  POTENTIAL_ORDER.forEach(t => potentialScore[t] = 0);
+  const interpersonalScore = {};
+  INTERPERSONAL_ORDER.forEach(t => interpersonalScore[t] = 0);
+
+  const letterValue = { A: 3, B: 2, C: 1, D: 0 };
+  for (let i = 48; i < 60; i++) {
+    const q = QUESTIONS[i];
+    const ans = state.answers[i];
+    if (!ans) continue;
+    const val = letterValue[ans] || 0;
+    if (q.dim === "潜力") {
+      potentialScore[q.tag] = (potentialScore[q.tag] || 0) + val;
+    } else {
+      interpersonalScore[q.tag] = (interpersonalScore[q.tag] || 0) + val;
+    }
+  }
+
+  // 潜力/人际 Top2
+  const sortedPot = sortByScoreAndOrder(potentialScore, POTENTIAL_ORDER);
+  const topPotential = sortedPot.slice(0, 2).filter(t => potentialScore[t] > 0);
+  if (topPotential.length === 0) topPotential.push(sortedPot[0], sortedPot[1]);
+
+  const sortedInter = sortByScoreAndOrder(interpersonalScore, INTERPERSONAL_ORDER);
+  const topInterpersonal = sortedInter.slice(0, 2).filter(t => interpersonalScore[t] > 0);
+  if (topInterpersonal.length === 0) topInterpersonal.push(sortedInter[0], sortedInter[1]);
+
+  // 主导人格排序（并列规则：先看潜力标签与人格标签匹配度，再按固定顺序）
+  const personaRanked = PERSONA_ORDER.slice().sort((a, b) => {
+    const diff = personaScore[b] - personaScore[a];
+    if (diff !== 0) return diff;
+    // 并列：统计潜力 Top2 与人格标签的匹配数
+    const matchA = topPotential.filter(t => PERSONA_TAGS[a].includes(t)).length;
+    const matchB = topPotential.filter(t => PERSONA_TAGS[b].includes(t)).length;
+    if (matchB !== matchA) return matchB - matchA;
+    return PERSONA_ORDER.indexOf(a) - PERSONA_ORDER.indexOf(b);
+  });
+
+  const dominant = personaRanked[0];
+  const secondary = personaRanked[1];
+
+  // 染色方向：最高频；并列时优先主导人格 chromaPref，再按 VALUE_ORDER
+  let maxVal = 0;
+  Object.keys(valueCount).forEach(k => { if (valueCount[k] > maxVal) maxVal = valueCount[k]; });
+  let topValues = Object.keys(valueCount).filter(k => valueCount[k] === maxVal);
+  if (topValues.length === 0) topValues = ["综合价值"];
+  const prefs = PERSONAS[dominant].chromaPref || [];
+  topValues.sort((a, b) => {
+    const ia = prefs.indexOf(a);
+    const ib = prefs.indexOf(b);
+    if (ia !== -1 || ib !== -1) {
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    }
+    return VALUE_ORDER.indexOf(a) - VALUE_ORDER.indexOf(b);
+  });
+  const chroma = topValues[0];
+
+  // 选课推荐
+  const targetTags = new Set([
+    ...(PERSONA_TAGS[dominant] || []),
+    ...topPotential,
+    ...topInterpersonal
+  ]);
+
+  const scoredCourses = COURSE_CATALOG.map(c => {
+    let score = 0;
+    c.tags.forEach(t => { if (targetTags.has(t)) score++; });
+    return { course: c, score };
+  }).sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.course.term !== b.course.term) return a.course.term - b.course.term;
+    return a.course.code.localeCompare(b.course.code);
+  });
+
+  // 尽量覆盖技术类、专业类、经管类各1门，再按分数补齐到4门
+  const chosenCourses = [];
+  ["技术类","专业类","经管类"].forEach(cat => {
+    const found = scoredCourses.find(x => x.course.category === cat && !chosenCourses.includes(x.course));
+    if (found) chosenCourses.push(found.course);
+  });
+  scoredCourses.forEach(x => {
+    if (chosenCourses.length < 4 && !chosenCourses.includes(x.course)) {
+      chosenCourses.push(x.course);
+    }
+  });
+  const finalCourses = chosenCourses.slice(0, 4);
+
+  return {
+    personaScore,
+    valueCount,
+    potentialScore,
+    interpersonalScore,
+    topPotential,
+    topInterpersonal,
+    dominant,
+    secondary,
+    chroma,
+    finalCourses,
+    targetTags
+  };
+}
+
+/* ============================================================
+   7. 结果渲染
+   ============================================================ */
+function renderRadar(personaScore) {
+  const svg = $("radar-svg");
+  const cx = 180, cy = 165, R = 108;
+  const n = 8;
+  const maxScore = Math.max(12, ...Object.values(personaScore));
+  const angleStep = (Math.PI * 2) / n;
+  const startAngle = -Math.PI / 2;
+
+  let html = "";
+
+  // 同心八边形网格
+  [0.25, 0.5, 0.75, 1].forEach(ratio => {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = startAngle + i * angleStep;
+      pts.push((cx + Math.cos(a) * R * ratio).toFixed(1) + "," + (cy + Math.sin(a) * R * ratio).toFixed(1));
+    }
+    html += '<polygon points="' + pts.join(" ") + '" fill="none" stroke="#E2DBD0" stroke-width="1" />';
+  });
+
+  // 轴线
+  for (let i = 0; i < n; i++) {
+    const a = startAngle + i * angleStep;
+    const x = cx + Math.cos(a) * R;
+    const y = cy + Math.sin(a) * R;
+    html += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#E2DBD0" stroke-width="1" />';
+  }
+
+  // 数据多边形
+  const dataPts = [];
+  PERSONA_ORDER.forEach((p, i) => {
+    const a = startAngle + i * angleStep;
+    const ratio = Math.max(0.08, (personaScore[p] || 0) / maxScore);
+    const x = cx + Math.cos(a) * R * ratio;
+    const y = cy + Math.sin(a) * R * ratio;
+    dataPts.push(x.toFixed(1) + "," + y.toFixed(1));
+  });
+  html += '<polygon points="' + dataPts.join(" ") + '" fill="rgba(140,158,147,0.34)" stroke="#5B6E63" stroke-width="2" />';
+
+  // 顶点圆点
+  PERSONA_ORDER.forEach((p, i) => {
+    const a = startAngle + i * angleStep;
+    const ratio = Math.max(0.08, (personaScore[p] || 0) / maxScore);
+    const x = cx + Math.cos(a) * R * ratio;
+    const y = cy + Math.sin(a) * R * ratio;
+    html += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.5" fill="#FBF9F5" stroke="#5B6E63" stroke-width="2" />';
+  });
+
+  // 标签
+  PERSONA_ORDER.forEach((p, i) => {
+    const a = startAngle + i * angleStep;
+    const lx = cx + Math.cos(a) * (R + 26);
+    const ly = cy + Math.sin(a) * (R + 22);
+    let anchor = "middle";
+    if (Math.cos(a) > 0.3) anchor = "start";
+    if (Math.cos(a) < -0.3) anchor = "end";
+    html += '<text class="radar-label" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" dominant-baseline="middle">' + p + ' ' + (personaScore[p] || 0) + '</text>';
+  });
+
+  svg.innerHTML = html;
+}
+
+function renderScoreBars(personaScore, dominant) {
+  const wrap = $("score-bars");
+  wrap.innerHTML = "";
+  const maxScore = Math.max(1, ...Object.values(personaScore));
+  PERSONA_ORDER.forEach(p => {
+    const val = personaScore[p] || 0;
+    const row = document.createElement("div");
+    row.className = "score-row" + (p === dominant ? " dominant" : "");
+    row.innerHTML =
+      '<span class="score-name">' + p + '</span>' +
+      '<div class="score-track"><div class="score-bar" style="width:' + (val / maxScore * 100) + '%; background:' + (p === dominant ? '' : PERSONAS[p].color) + '"></div></div>' +
+      '<span class="score-num">' + val + '</span>';
+    wrap.appendChild(row);
+  });
+}
+
+function buildCourseText(res) {
+  const courseNames = res.finalCourses.map(c =>
+    c.code + " " + c.name + "（" + c.category + "/" + c.attr + "/" + c.credit + "学分）"
+  ).join("、");
+
+  const matched = new Set();
+  res.finalCourses.forEach(c => {
+    c.tags.forEach(t => { if (res.targetTags.has(t)) matched.add(t); });
+  });
+  const matchedArr = Array.from(matched);
+  const reason = matchedArr.length > 0
+    ? "这些课程与主导人格“" + res.dominant + "”及补充题高分标签（" + matchedArr.join("、") + "）匹配，建议结合经管类≥6、专业类≥10、技术类≥2的模块学分要求选择。"
+    : "这些课程覆盖经管、专业、技术模块，建议结合“" + res.dominant + "”的方向与模块学分要求选择。";
+
+  return {
+    names: courseNames,
+    reason,
+    courses: res.finalCourses
+  };
+}
+
+function renderResult() {
+  const res = state.result;
+  const dom = PERSONAS[res.dominant];
+  const sec = PERSONAS[res.secondary];
+
+  // 头部
+  $("res-title").textContent = res.dominant + " · " + res.chroma + "染色 / 次主导：" + res.secondary;
+  $("res-subtitle").textContent = dom.one;
+
+  const badges = $("res-badges");
+  badges.innerHTML = "";
+  const badgeItems = [
+    { text: "主导人格：" + res.dominant, strong: true },
+    { text: "次主导：" + res.secondary },
+    { text: "染色方向：" + res.chroma },
+    { text: "潜力Top2：" + res.topPotential.join("、") },
+    { text: "人际Top2：" + res.topInterpersonal.join("、") }
+  ];
+  badgeItems.forEach(item => {
+    const el = document.createElement("span");
+    el.className = "badge-soft" + (item.strong ? " badge-strong" : "");
+    el.textContent = item.text;
+    badges.appendChild(el);
+  });
+
+  // 图表
+  renderRadar(res.personaScore);
+  renderScoreBars(res.personaScore, res.dominant);
+
+  // 详情模块
+  const sections = $("result-sections");
+  sections.innerHTML = "";
+
+  const addSection = (title, contentHTML) => {
+    const card = document.createElement("div");
+    card.className = "card result-section";
+    card.innerHTML = "<h3><span class='dot'></span>" + title + "</h3>" + contentHTML;
+    sections.appendChild(card);
+  };
+
+  // 1. 人格刻画与职业惯性
+  addSection("人格刻画与职业惯性",
+    "<p><strong>锚定底色：</strong>" + dom.anchor + "</p>" +
+    "<p><strong>职业惯性：</strong>" + dom.habit + "</p>" +
+    "<p><strong>一句话画像：</strong>" + dom.one + "</p>"
+  );
+
+  // 2. 职场机遇
+  addSection("可能出现的职场机遇", "<p>" + dom.opportunity + "</p>");
+
+  // 3. 困境
+  addSection("最可能陷入的困境", "<p>" + dom.dilemma + "</p>");
+
+  // 4. 解决之法
+  addSection("解决之法", "<p>" + dom.solution + "</p>");
+
+  // 5. 职业方向推荐
+  const potDirectionItems = res.topPotential.map(t =>
+    "<div class='kv-item'><strong>" + t + "：</strong>" + (POTENTIAL_DIRECTIONS[t] || t) + "</div>"
+  ).join("");
+  addSection("个人优势与职业方向推荐",
+    "<p><strong>主导人格方向：</strong>" + dom.direction + "</p>" +
+    "<p><strong>次主导人格补充：</strong>" + sec.direction + "</p>" +
+    "<p><strong>结合潜力标签（" + res.topPotential.join("、") + "）：</strong></p>" +
+    "<div class='kv-list'>" + potDirectionItems + "</div>"
+  );
+
+  // 6. 搭档选择建议
+  const interPartnerItems = res.topInterpersonal.map(t =>
+    "<div class='kv-item'><strong>" + t + "：</strong>" + (PARTNER_TRAITS[t] || t) + "</div>"
+  ).join("");
+  addSection("搭档选择建议",
+    "<p><strong>主导人格搭档偏好：</strong>" + dom.partner + "</p>" +
+    "<p><strong>结合人际标签（" + res.topInterpersonal.join("、") + "）：</strong></p>" +
+    "<div class='kv-list'>" + interPartnerItems + "</div>"
+  );
+
+  // 7. 推荐选课行
+  const courseInfo = buildCourseText(res);
+  const courseBox = $("course-box");
+  courseBox.innerHTML =
+    "<p><strong>推荐选课：</strong>" + courseInfo.names + "</p>" +
+    "<div class='course-chips'>" +
+      courseInfo.courses.map(c =>
+        "<span class='course-chip'>" + c.name + "<small>" + c.code + " · " + c.category + " · " + c.credit + "学分 · 第" + c.term + "学期</small></span>"
+      ).join("") +
+    "</div>" +
+    "<p><strong>推荐原因：</strong>" + courseInfo.reason + "</p>";
+}
+
+function calculateAndShowResult() {
+  state.result = computeResult();
+  showScreen("result");
+  renderResult();
+}
+
+/* ============================================================
+   8. 事件绑定与初始化
+   ============================================================ */
+$("btn-start").addEventListener("click", () => {
+  state.current = 0;
+  state.answers = Array(TOTAL).fill(null);
+  showScreen("quiz");
+  renderQuestion();
+});
+
+$("btn-prev").addEventListener("click", prevQuestion);
+$("btn-next").addEventListener("click", nextQuestion);
+
+$("btn-restart").addEventListener("click", () => {
+  state.current = 0;
+  state.answers = Array(TOTAL).fill(null);
+  state.result = null;
+  showScreen("intro");
+});
+
+$("btn-print").addEventListener("click", () => window.print());
+
+document.addEventListener("keydown", (e) => {
+  if ($("screen-quiz").classList.contains("hidden")) return;
+  const key = e.key.toUpperCase();
+  const map = { "1":"A", "2":"B", "3":"C", "4":"D", "A":"A", "B":"B", "C":"C", "D":"D" };
+  if (map[key]) {
+    selectOption(map[key], true);
+  } else if (e.key === "ArrowRight" || e.key === "Enter") {
+    nextQuestion();
+  } else if (e.key === "ArrowLeft") {
+    prevQuestion();
+  }
+});
+
+renderQuestion();
+</script>
+</body>
+</html>
+'''
+
+if __name__ == "__main__":
+    out = Path(__file__).resolve().parent / "index.html"
+    out.write_text(HTML, encoding="utf-8")
+    print("已成功生成测试网站文件：", out)
+    print("在 VS Code 中右键该文件选择“Open with Live Server”，或直接双击用浏览器打开。")
